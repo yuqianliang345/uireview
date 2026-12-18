@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%237c5cf6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d946ef%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url(%23g)%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8.5%2013v-2.2A2.3%202.3%200%200%201%2010.8%208.5H13M19%208.5h2.2a2.3%202.3%200%200%201%202.3%202.3V13M23.5%2019v2.2a2.3%202.3%200%200%201-2.3%202.3H19M13%2023.5h-2.2a2.3%202.3%200%200%201-2.3-2.3V19%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M16%2010.8c.6%203%202.2%204.6%205.2%205.2-3%20.6-4.6%202.2-5.2%205.2-.6-3-2.2-4.6-5.2-5.2%203-.6%204.6-2.2%205.2-5.2Z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E" />
+  <title>UI Review SDK · 使用与接入指南（新版预览）</title>
+  <style>
+    :root {
+      --bg: #050608;
+      --bg-2: #0a0c10;
+      --surface: rgba(255, 255, 255, 0.032);
+      --surface-hover: rgba(255, 255, 255, 0.055);
+      --surface-solid: #0f1117;
+      --surface-elevated: #141720;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --specular: rgba(255, 255, 255, 0.12);
+      --text: #f5f7fa;
+      --text-2: #a1a8b8;
+      --text-3: #687082;
+      --accent: #3b82f6;
+      --accent-bright: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
+      --nav-bg: rgba(5, 6, 8, 0.72);
+      --grid-line: rgba(255, 255, 255, 0.032);
+      --hero-title-grad: linear-gradient(180deg, #ffffff 15%, rgba(255, 255, 255, 0.62) 100%);
+      --code-bg: #080a0f;
+      --shadow-stage: 0 36px 96px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #fafaf9;
+      --bg-2: #f4f4f2;
+      --surface: rgba(255, 255, 255, 0.85);
+      --surface-hover: #ffffff;
+      --surface-solid: #ffffff;
+      --surface-elevated: #ffffff;
+      --border: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --specular: rgba(255, 255, 255, 0.9);
+      --text: #0f172a;
+      --text-2: #475569;
+      --text-3: #64748b;
+      --accent: #2563eb;
+      --accent-bright: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.09);
+      --nav-bg: rgba(250, 250, 249, 0.78);
+      --grid-line: rgba(15, 23, 42, 0.035);
+      --hero-title-grad: linear-gradient(180deg, #09090b 20%, #3f3f46 100%);
+      --code-bg: #0c0e14;
+      --shadow-stage: 0 32px 80px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Architectural Background */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 35%, transparent 100%);
+    }
+    .bg-spotlight {
+      position: fixed;
+      top: -220px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1100px;
+      height: 620px;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.16) 0%, rgba(139, 92, 246, 0.08) 38%, transparent 70%);
+      filter: blur(20px);
+    }
+    [data-theme="light"] .bg-spotlight {
+      background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.10) 0%, rgba(139, 92, 246, 0.06) 40%, transparent 70%);
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6 0%, #7c5cf6 60%, #d946ef 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 2px 6px -2px rgba(124, 92, 246, 0.55);
+      flex-shrink: 0;
+    }
+    .brand-mark svg { width: 16px; height: 16px; display: block; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--text); background: var(--surface-hover); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-hover); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      white-space: nowrap;
+    }
+    .btn-sm { font-size: 12.5px; padding: 7px 14px; border-radius: 9px; }
+    .btn-solid {
+      background: var(--text);
+      color: var(--bg);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .btn-solid:hover { transform: translateY(-1px); opacity: 0.92; }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 var(--specular);
+    }
+    .btn-outline:hover { background: var(--surface-hover); border-color: var(--text-3); }
+
+    /* Layout */
+    main { position: relative; z-index: 1; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+    section { padding: 64px 0; }
+
+    /* Hero */
+    .hero { padding: 44px 0 36px; text-align: center; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 var(--specular);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    h1 {
+      font-size: clamp(30px, 3.6vw, 44px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.032em;
+      background: var(--hero-title-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      max-width: 820px;
+      margin: 0 auto 14px;
+    }
+    .hero-sub {
+      font-size: 14.5px;
+      color: var(--text-2);
+      max-width: 600px;
+      margin: 0 auto 24px;
+      line-height: 1.68;
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    /* Museum-Grade Interactive Stage */
+    .stage-wrapper {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow-stage);
+      overflow: hidden;
+      text-align: left;
+      position: relative;
+    }
+    .stage-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent);
+      pointer-events: none;
+    }
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .stage-steps-nav {
+      display: flex;
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] .stage-steps-nav { background: #eeeeec; }
+    .step-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .step-pill .num { font-family: var(--font-mono); font-size: 11px; opacity: 0.6; }
+    .step-pill:hover { color: var(--text); }
+    .step-pill.active {
+      background: var(--surface-elevated);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.22), inset 0 1px 0 var(--specular);
+    }
+    [data-theme="light"] .step-pill.active {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .stage-live-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-body {
+      display: grid;
+      grid-template-columns: 404px 1fr;
+      min-height: 640px;
+    }
+
+    /* Left: High-Craft Device Canvas */
+    .stage-device-col {
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.09), transparent 68%);
+      position: relative;
+    }
+    .iphone {
+      width: 292px;
+      height: 588px;
+      border-radius: 46px;
+      background: linear-gradient(145deg, #323746 0%, #11131a 48%, #202430 100%);
+      padding: 10px;
+      box-shadow:
+        0 32px 72px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+        inset 0 0 0 2.5px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+    .iphone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 37px;
+      background: #f4f5f9;
+      color: #0f172a;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .ios-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 22px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .ios-island {
+      width: 92px;
+      height: 24px;
+      border-radius: 999px;
+      background: #090a0e;
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+    }
+    .ios-status-icons { display: flex; align-items: center; gap: 5px; }
+    .ios-homebar {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 114px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.25);
+      z-index: 25;
+      pointer-events: none;
+    }
+    .app-ui {
+      padding: 6px 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: filter 0.25s ease;
+    }
+    .app-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 2px 0;
+    }
+    .app-nav-left { display: flex; align-items: center; gap: 6px; }
+    .app-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .app-hero-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      position: relative;
+    }
+    .app-cover {
+      height: 106px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #17153b 0%, #2e236c 50%, #4338ca 100%);
+      padding: 12px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-cover::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      right: -28px;
+      top: -34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(165, 180, 252, 0.5), transparent 70%);
+    }
+    .app-cover-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.16);
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+    .app-cover-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .app-cover-sub { font-size: 11.5px; opacity: 0.82; margin-top: 2px; }
+    .app-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .app-meta-title { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .app-meta-sub { font-size: 11.5px; color: #64748b; margin-top: 1px; }
+    .app-price { font-family: var(--font-mono); font-size: 16px; font-weight: 700; color: #0f172a; }
+    .app-cta-btn {
+      background: #111827;
+      color: #ffffff;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 14px;
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+    }
+    .app-mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .app-mini-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 13px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .app-mini-label { font-size: 11px; color: #64748b; margin-bottom: 3px; }
+    .app-mini-val { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .app-tabbar {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 12px;
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      text-align: center;
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .app-tabbar .active { color: #111827; }
+
+    /* Real SDK Overlays inside iPhone */
+    .ov-fab {
+      position: absolute;
+      right: 14px;
+      bottom: 78px;
+      background: rgba(18, 20, 26, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.34);
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 10;
+      cursor: pointer;
+    }
+    .ov-fab:hover { transform: scale(1.04); }
+    .ov-fab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0a84ff;
+      box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.32);
+    }
+    .ov-fab-hint {
+      position: absolute;
+      right: 14px;
+      bottom: 124px;
+      background: #0a84ff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 9px;
+      box-shadow: 0 8px 20px rgba(10, 132, 255, 0.38);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .ov-fab-hint::after {
+      content: "";
+      position: absolute;
+      right: 22px;
+      bottom: -4px;
+      width: 8px;
+      height: 8px;
+      background: #0a84ff;
+      transform: rotate(45deg);
+    }
+
+    .ov-box {
+      position: absolute;
+      inset: -4px;
+      border: 2px solid #ff3b30;
+      background: rgba(255, 59, 48, 0.13);
+      border-radius: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .ov-box-parent {
+      position: absolute;
+      inset: -4px;
+      border: 2px solid #0a84ff;
+      background: rgba(10, 132, 255, 0.08);
+      border-radius: 22px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .ov-caliper, .ov-caliper-parent {
+      position: absolute;
+      top: -22px;
+      left: 0;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .ov-caliper { background: #ff3b30; box-shadow: 0 4px 12px rgba(255, 59, 48, 0.38); }
+    .ov-caliper-parent { background: #0a84ff; box-shadow: 0 4px 12px rgba(10, 132, 255, 0.38); }
+
+    .ov-hud {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 16px;
+      background: rgba(20, 21, 26, 0.95);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 11px 12px;
+      color: #fff;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ov-hud-warn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 9px;
+      padding: 4px 8px;
+    }
+    .ov-hud-auth {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+    .ov-hud-name { font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .ov-hud-metrics { font-family: var(--font-mono); font-size: 10.5px; color: #93c5fd; }
+    .ov-hud-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 2px; }
+    .ov-hud-btn {
+      border: none;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .ov-hud-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .ov-hud-btn.primary { background: #0a84ff; }
+    .ov-hud-btn.primary:hover { background: #2692ff; }
+
+    .ov-sheet {
+      position: absolute;
+      inset: 42px 10px 16px 10px;
+      background: rgba(20, 21, 26, 0.97);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 14px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 14;
+    }
+    .ov-sheet-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+    .ov-user-chip { font-size: 10.5px; color: #93c5fd; background: rgba(10, 132, 255, 0.18); padding: 3px 8px; border-radius: 999px; }
+    .ov-shot {
+      border-radius: 14px;
+      background: #f4f5f9;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .ov-shot-mini-banner {
+      height: 62px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #17153b, #4338ca);
+      padding: 8px 10px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .ov-shot-mini-btn {
+      background: #111827;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 0 0 2.5px #ff3b30;
+      position: relative;
+    }
+    .ov-shot-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 9.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .ov-sheet-meta { font-family: var(--font-mono); font-size: 10.5px; color: #94a3b8; }
+    .ov-input {
+      flex: 1;
+      resize: none;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #f8fafc;
+      outline: none;
+    }
+    .ov-input:focus { border-color: #0a84ff; }
+    .ov-sheet-btns { display: grid; grid-template-columns: 0.85fr 1fr 1fr; gap: 7px; }
+
+    .ov-popo-screen {
+      position: absolute;
+      inset: 0;
+      background: #eceef3;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      padding-top: 44px;
+      opacity: 0;
+      transform: translateX(18px);
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 16;
+    }
+    .popo-chat-nav {
+      padding: 10px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .popo-chat-body {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .popo-time { text-align: center; font-size: 10.5px; color: #64748b; }
+    .popo-msg { display: flex; gap: 9px; align-items: flex-start; }
+    .popo-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .popo-card {
+      flex: 1;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .popo-sender { font-size: 11.5px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 5px; }
+    .popo-bot-tag { font-size: 9.5px; font-weight: 600; color: #2563eb; background: #eff6ff; padding: 1px 5px; border-radius: 4px; }
+    .popo-card-text { font-size: 12px; color: #334155; line-height: 1.55; }
+    .popo-card-meta { font-family: var(--font-mono); font-size: 10px; color: #64748b; background: #f8fafc; padding: 6px 8px; border-radius: 8px; }
+    .popo-card-cta {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px;
+      border-radius: 9px;
+    }
+    .popo-toast {
+      margin-top: auto;
+      margin-bottom: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+
+    .iphone[data-stage="0"] .ov-fab { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .iphone[data-stage="0"] .ov-fab-hint { opacity: 1; transform: translateY(0); }
+    .iphone[data-stage="1"] .ov-fab { opacity: 0; transform: scale(0.8); pointer-events: none; }
+    .iphone[data-stage="1"][data-layer="child"] .ov-box { opacity: 1; }
+    .iphone[data-stage="1"][data-layer="parent"] .ov-box-parent { opacity: 1; }
+    .iphone[data-stage="1"] .ov-hud { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .iphone[data-stage="2"] .ov-fab { opacity: 0; pointer-events: none; }
+    .iphone[data-stage="2"] .app-ui { filter: blur(2px) brightness(0.85); }
+    .iphone[data-stage="2"] .ov-sheet { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .iphone[data-stage="3"] .ov-fab { opacity: 0; pointer-events: none; }
+    .iphone[data-stage="3"] .ov-popo-screen { opacity: 1; transform: translateX(0); pointer-events: auto; }
+
+    /* Animated Touch Pointer & Tap Ripple */
+    .touch-pointer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .touch-dot {
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #0a84ff;
+      box-shadow: 0 4px 14px rgba(10, 132, 255, 0.45);
+    }
+    .touch-hand {
+      position: absolute;
+      left: 11px;
+      top: 11px;
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+    .touch-ripple {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid #0a84ff;
+      opacity: 0;
+    }
+    .iphone[data-stage="0"] .touch-pointer {
+      animation: tapStage0 var(--duration) cubic-bezier(0.22, 1, 0.36, 1) paused;
+    }
+    .iphone[data-stage="0"] .touch-ripple {
+      animation: ripplePulse var(--duration) ease-out paused;
+    }
+    .iphone[data-stage="1"] .touch-pointer {
+      animation: tapStage1 var(--duration) cubic-bezier(0.22, 1, 0.36, 1) paused;
+    }
+    .iphone[data-stage="1"] .touch-ripple {
+      animation: rippleDouble var(--duration) ease-out paused;
+    }
+    .iphone[data-stage="2"] .touch-pointer {
+      animation: tapStage2 var(--duration) cubic-bezier(0.22, 1, 0.36, 1) paused;
+    }
+    .iphone[data-stage="2"] .touch-ripple {
+      animation: ripplePulse var(--duration) ease-out paused;
+    }
+    .iphone[data-stage="3"] .touch-pointer {
+      animation: tapStage3 var(--duration) cubic-bezier(0.22, 1, 0.36, 1) paused;
+    }
+    .iphone[data-stage="3"] .touch-ripple {
+      animation: ripplePulse var(--duration) ease-out paused;
+    }
+
+    @keyframes tapStage0 {
+      0%   { opacity: 0; transform: translate(120px, 370px) scale(1.08); }
+      15%  { opacity: 1; transform: translate(145px, 395px) scale(1); }
+      45%  { opacity: 1; transform: translate(208px, 456px) scale(1); }
+      55%  { opacity: 1; transform: translate(208px, 456px) scale(0.84); }
+      68%  { opacity: 1; transform: translate(208px, 456px) scale(1); }
+      88%  { opacity: 1; transform: translate(208px, 456px) scale(1); }
+      100% { opacity: 0; transform: translate(208px, 456px) scale(1.05); }
+    }
+    @keyframes tapStage1 {
+      0%   { opacity: 0; transform: translate(76px, 215px) scale(1.05); }
+      12%  { opacity: 1; transform: translate(130px, 286px) scale(1); }
+      22%  { opacity: 1; transform: translate(130px, 286px) scale(0.84); }
+      32%  { opacity: 1; transform: translate(130px, 286px) scale(1); }
+      56%  { opacity: 1; transform: translate(208px, 514px) scale(1); }
+      66%  { opacity: 1; transform: translate(208px, 514px) scale(0.84); }
+      78%  { opacity: 1; transform: translate(208px, 514px) scale(1); }
+      92%  { opacity: 1; transform: translate(208px, 514px) scale(1); }
+      100% { opacity: 0; transform: translate(208px, 514px) scale(1.05); }
+    }
+    @keyframes tapStage2 {
+      0%   { opacity: 0; transform: translate(120px, 390px) scale(1.06); }
+      18%  { opacity: 1; transform: translate(146px, 430px) scale(1); }
+      45%  { opacity: 1; transform: translate(204px, 514px) scale(1); }
+      55%  { opacity: 1; transform: translate(204px, 514px) scale(0.84); }
+      68%  { opacity: 1; transform: translate(204px, 514px) scale(1); }
+      88%  { opacity: 1; transform: translate(204px, 514px) scale(1); }
+      100% { opacity: 0; transform: translate(204px, 514px) scale(1.05); }
+    }
+    @keyframes tapStage3 {
+      0%   { opacity: 0; transform: translate(104px, 360px) scale(1.06); }
+      18%  { opacity: 1; transform: translate(134px, 405px) scale(1); }
+      45%  { opacity: 1; transform: translate(152px, 456px) scale(1); }
+      55%  { opacity: 1; transform: translate(152px, 456px) scale(0.84); }
+      68%  { opacity: 1; transform: translate(152px, 456px) scale(1); }
+      88%  { opacity: 1; transform: translate(152px, 456px) scale(1); }
+      100% { opacity: 0; transform: translate(152px, 456px) scale(1.05); }
+    }
+    @keyframes ripplePulse {
+      0%, 49% { opacity: 0; transform: scale(0.6); }
+      54%     { opacity: 0.9; transform: scale(0.95); }
+      74%     { opacity: 0; transform: scale(1.95); }
+      100%    { opacity: 0; transform: scale(1.95); }
+    }
+    @keyframes rippleDouble {
+      0%, 17% { opacity: 0; transform: scale(0.6); }
+      21%     { opacity: 0.9; transform: scale(0.95); }
+      36%     { opacity: 0; transform: scale(1.9); }
+      60%     { opacity: 0; transform: scale(0.6); }
+      65%     { opacity: 0.9; transform: scale(0.95); }
+      82%     { opacity: 0; transform: scale(1.95); }
+      100%    { opacity: 0; transform: scale(1.95); }
+    }
+
+    /* Right: Synchronized Inspector Panel */
+    .stage-info-col {
+      padding: 36px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .stage-panel { display: none; animation: fadeIn 0.28s ease; }
+    .stage-panel.active { display: flex; flex-direction: column; gap: 18px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stage-kicker {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-bright);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stage-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .stage-desc { font-size: 15px; color: var(--text-2); line-height: 1.75; }
+
+    .inspector-box {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: #cbd5e1;
+    }
+    .inspector-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+    .inspector-row:last-child { border-bottom: none; }
+    .inspector-key { color: #64748b; }
+    .inspector-val { color: #f8fafc; text-align: right; }
+    .inspector-val.hi { color: #60a5fa; }
+    .inspector-val.ok { color: #34d399; }
+
+    .stage-footer-tip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-3);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .kbd {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-hover);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      margin: 0 2px;
+    }
+
+    /* Section Header */
+    .sec-head { max-width: 680px; margin-bottom: 32px; }
+    .sec-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-bright);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(22px, 2.4vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.026em;
+      line-height: 1.24;
+      margin-bottom: 8px;
+    }
+    .sec-sub { font-size: 14.5px; color: var(--text-2); line-height: 1.68; }
+
+    /* Bento Grid with Spotlight Hover */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .card {
+      position: relative;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 var(--specular);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(59, 130, 246, 0.11), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card:hover::before { opacity: 1; }
+    .card > * { position: relative; z-index: 1; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-bright);
+      background: var(--accent-soft);
+      width: fit-content;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .card h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.025em; }
+    .card p { font-size: 14px; color: var(--text-2); line-height: 1.7; }
+
+    /* Mini Visuals inside Bento */
+    .mini-visual {
+      margin-top: auto;
+      padding-top: 8px;
+    }
+    .ai-preview {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+    .ai-preview .h { color: #93c5fd; font-weight: 600; }
+    .ai-preview .sig { color: #34d399; word-break: break-all; }
+
+    .compare-visual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .cmp-pane {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cmp-label { font-size: 10.5px; font-weight: 600; color: var(--text-3); display: flex; justify-content: space-between; }
+    .cmp-btn-actual { background: #1e293b; color: #fff; font-size: 11px; text-align: center; padding: 7px; border-radius: 6px; border: 1.5px solid var(--rose); }
+    .cmp-btn-design { background: #2563eb; color: #fff; font-size: 11px; text-align: center; padding: 9px; border-radius: 14px; }
+
+    .ruler-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .ruler-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; gap: 10px; }
+    .ruler-mono { font-family: var(--font-mono); font-size: 12px; color: var(--text); font-weight: 600; }
+    .ruler-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: var(--emerald); font-weight: 600; }
+
+    .sync-visual {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sync-item { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-2); }
+    .status-flow { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
+    .st-old { color: var(--amber); background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 999px; }
+    .st-new { color: var(--emerald); background: rgba(16, 185, 129, 0.14); padding: 2px 8px; border-radius: 999px; }
+
+    /* Device guide */
+    .qa-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .qa-item {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: inset 0 1px 0 var(--specular);
+    }
+    .qa-idx { font-family: var(--font-mono); font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
+    .qa-item h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; letter-spacing: -0.015em; }
+    .qa-item p { font-size: 13.5px; color: var(--text-2); line-height: 1.65; }
+
+    .notice-bar {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 13.5px;
+      color: var(--text-2);
+      box-shadow: inset 0 1px 0 var(--specular);
+    }
+    .notice-bar strong { color: var(--text); font-weight: 650; }
+
+    /* Developer Section */
+    .code-window {
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.35);
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      gap: 10px;
+    }
+    .code-tabs { display: flex; gap: 4px; }
+    .code-tab {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .code-tab[aria-pressed="true"] { background: rgba(255, 255, 255, 0.10); color: #ffffff; }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .copy-btn.copied { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.78;
+      color: #e2e8f0;
+    }
+    .tk-k { color: #c084fc; }
+    .tk-s { color: #86efac; }
+    .tk-f { color: #60a5fa; }
+    .tk-t { color: #fbbf24; }
+    .tk-c { color: #9daec4; }
+
+    /* Quick Links */
+    .links-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .portal-card {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: inset 0 1px 0 var(--specular);
+      transition: all 0.2s ease;
+    }
+    .portal-card:hover { border-color: var(--border-strong); transform: translateY(-2px); background: var(--surface-hover); }
+    .portal-head { display: flex; justify-content: space-between; align-items: center; font-size: 15.5px; font-weight: 700; }
+    .portal-desc { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+    .portal-url { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-bright); margin-top: auto; padding-top: 6px; word-break: break-all; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 56px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-3);
+      line-height: 1.8;
+    }
+    footer .dot { margin: 0 8px; opacity: 0.45; }
+    footer a {
+      color: var(--text-2);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    footer a:hover { color: var(--accent-bright); border-color: var(--accent-bright); }
+
+    @media (max-width: 980px) {
+      .stage-body { grid-template-columns: 1fr; }
+      .stage-device-col { border-right: none; border-bottom: 1px solid var(--border); }
+      .span-7, .span-5, .span-6 { grid-column: span 12; }
+      .links-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 580px) {
+      .container, .nav-inner { padding-left: 16px; padding-right: 16px; }
+      .stage-info-col { padding: 24px 20px; }
+    }
+    /* Guide navigation and demo */
+    html { scroll-padding-top: 84px; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--accent-bright); outline-offset: 3px; }
+    a { color: var(--accent-bright); text-decoration: none; }
+    p a:hover, .text-link:hover, .rail-extra a:hover { text-decoration: underline; }
+    .nav-inner { gap: 12px; }
+    .nav-links { margin: 0 auto; }
+    .nav-links a[aria-current], .guide-rail a[aria-current] { color: var(--accent-bright); background: var(--accent-soft); }
+    #menu, .mobile-link { display: none; }
+    .nav-right { margin-left: auto; }
+    .nav-links + .nav-right { margin-left: 0; }
+    .stage-live-tag, .qa-idx, .cmp-label, .stage-footer-tip { color: var(--text-2); }
+    .stage-live-tag { gap: 10px; font-family: inherit; font-size: 12px; }
+    .playback, .action-line, .bot-line, .facts { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .playback .btn { font-size: 12px; padding: 6px 10px; }
+    .stage-info-col { justify-content: center; min-width: 0; }
+    .stage-panel { min-height: 330px; }
+    .inspector-key { color: #a4b3c7; }
+    .inspector-row, .ai-preview, .popo-card { overflow-wrap: anywhere; }
+    .app-cta-btn { width: 100%; border: 0; font-family: inherit; line-height: 1.6; }
+    .iphone:not([data-stage="1"]) .app-cta-btn { cursor: default; }
+    .ov-fab { font-family: inherit; line-height: 1.6; }
+    .ov-box-parent { z-index: 1; }
+    .ov-input { min-width: 0; min-height: 60px; }
+    .batch-hint { font-size: 11px; color: #fcd58a; }
+    .ov-sheet-btns { grid-template-columns: auto 1fr 1fr; }
+    .ov-sheet-btns .ov-hud-btn { padding: 8px 4px; }
+    .iphone[data-layer="parent"] .ov-shot { box-shadow: 0 0 0 2px #ff3b30; }
+    .iphone[data-layer="parent"] .ov-shot-mini-btn { box-shadow: none; }
+    .popo-chat-body { overflow: auto; min-height: 0; padding-bottom: 20px; }
+    .popo-card { min-width: 0; flex: 1; }
+    #popoLiveText { white-space: pre-wrap; }
+    .step-pill { position: relative; overflow: hidden; }
+    .step-pill.active::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--accent-bright);
+      transform: scaleX(var(--progress, 0));
+      transform-origin: left;
+    }
+    .iphone.playing[data-stage] .touch-pointer, .iphone.playing[data-stage] .touch-ripple { animation-play-state: running; }
+    .iphone:not(.playing) .touch-pointer { visibility: hidden; }
+    .playback #play { min-width: 5.4em; }
+    .send-options { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); background: var(--accent-soft); border-radius: 18px; }
+    .send-options > div { padding: 20px 24px; }
+    .send-options > div + div { border-left: 1px solid var(--border-strong); }
+    .send-options h3 { font-size: 16px; }
+    .send-options span, .qa-idx { color: var(--accent-bright); }
+    .send-options p { font-size: 14px; color: var(--text-2); margin-top: 6px; }
+    .send-options strong { color: var(--text); }
+    .cmp-label { font-size: 12px; }
+    .cmp-btn-actual, .cmp-btn-design { background: #111827; border: none; font-size: 12px; padding: 0 3px; line-height: 44px; border-radius: 16px; }
+    .cmp-btn-actual { border-radius: 8px; outline: 2px solid var(--rose); transition: border-radius .3s ease; }
+    .fixed .cmp-btn-actual { border-radius: 16px; outline-color: var(--emerald); }
+    #compareBtn { width: 100%; margin-top: 12px; }
+    [data-theme="light"] .st-new, [data-theme="light"] .ruler-badge { color: #047857; }
+    [data-theme="light"] .st-old { color: #934900; }
+
+    /* Integration guide */
+    #dev-guide { border-top: 1px solid var(--border); padding-top: 40px; }
+    #dev-guide .sec-head { max-width: 850px; }
+    .facts { margin-top: 18px; gap: 8px; }
+    .facts span { border: 1px solid var(--border-strong); background: var(--surface); padding: 4px 11px; color: var(--text-2); border-radius: 20px; font-size: 12px; }
+    .dev-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 6vw, 86px); align-items: start; }
+    .guide-rail { position: sticky; top: 96px; }
+    .guide-rail nav, .rail-extra { display: grid; gap: 4px; }
+    .guide-rail a { padding: 10px 14px; font-size: 14px; color: var(--text-2); border-radius: 10px; }
+    .guide-rail a:hover { color: var(--text); }
+    .guide-rail b, .steps h3 span, #count { font-family: var(--font-mono); font-weight: 500; color: var(--accent-bright); }
+    .guide-rail b { margin-right: 14px; font-size: 12px; }
+    .rail-extra { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 18px; }
+    .rail-extra a { font-size: 13px; padding-block: 5px; }
+    .steps article + article { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--border-strong); }
+    .steps h3 { display: flex; align-items: center; gap: 12px; font-size: 21px; line-height: 1.45; }
+    .steps h3 span { font-size: 14px; background: var(--accent-soft); padding: 6px 8px; border-radius: 9px; }
+    .steps p, details p, .checklist { font-size: 14px; color: var(--text-2); line-height: 1.8; }
+    .steps p, details p { margin-top: 10px; }
+    .steps strong, details strong { color: var(--text); }
+    .steps p a, details p a { margin: 0 3px; }
+    .steps .hint { font-size: 13px; margin-top: 8px; }
+    .setup, .checklist { border: 1px solid var(--border-strong); border-radius: 16px; background: var(--surface-solid); margin-top: 18px; padding: 0 22px; }
+    .setup > div { padding: 18px 0; }
+    .setup > div + div, .checklist label + label { border-top: 1px solid var(--border); }
+    .setup h4 { font-size: 15px; }
+    .action-line { margin-top: 14px; gap: 18px; font-size: 13px; }
+    .bot-line { margin-top: 8px; }
+    .bot-line code, code, .id-row input { font: 13px/1.65 var(--font-mono); overflow-wrap: anywhere; }
+    .bot-line code { color: var(--accent-bright); }
+    .bot-line .copy-btn { color: var(--text); background: var(--surface); border-color: var(--border-strong); }
+    .bot-line .copy-btn:hover { border-color: var(--accent); }
+    .id-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; font-size: 14px; margin-top: 20px; }
+    .id-row input { border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 11px; background: var(--surface-solid); color: var(--text); width: min(100%, 300px); }
+    .id-row input[aria-invalid=true] { border-color: var(--rose); }
+    .steps .error { color: var(--rose); }
+    .code-window { margin-top: 16px; border-radius: 14px; box-shadow: none; }
+    .code-bar { flex-wrap: wrap; }
+    .code-window pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+    .pod { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 14px 16px 14px 20px; }
+    .pod pre { padding: 0; }
+    .copy-btn { flex-shrink: 0; min-height: 30px; }
+    .copy-btn:disabled { opacity: .6; cursor: not-allowed; }
+    .notice-bar { margin-top: 18px; }
+    details { border-bottom: 1px solid var(--border-strong); }
+    details:first-child { border-top: 1px solid var(--border-strong); }
+    details[open] { padding-bottom: 18px; }
+    summary { list-style: none; display: flex; gap: 20px; justify-content: space-between; align-items: center; cursor: pointer; font-size: 15px; padding: 17px 0; font-weight: 550; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent-bright); font: 19px var(--font-mono); }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { padding-bottom: 2px; }
+    .table-scroll { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; min-width: 650px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; }
+    th { background: var(--surface); }
+    td { color: var(--text-2); }
+    td:first-child { color: var(--text); font: 12px var(--font-mono); }
+    #count { font-size: 13px; margin-left: auto; }
+    .checklist label { display: flex; gap: 12px; align-items: center; padding: 12px 0; cursor: pointer; }
+    .checklist input { accent-color: var(--accent); width: 17px; height: 17px; flex: none; }
+    .checklist label:has(:checked) { color: var(--text); }
+    .info-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 70px; }
+    .info-grid .btn { margin-top: 18px; }
+    .info-grid .sec-head { margin-bottom: 0; }
+    #faq { border-top: 1px solid var(--border); }
+    .portal-desc, .portal-url { overflow-wrap: anywhere; }
+    footer { position: relative; overflow-wrap: anywhere; }
+
+    @media (max-width: 980px) {
+      .nav-inner { justify-content: flex-start; }
+      .nav-links + .nav-right { margin-left: auto; }
+      #menu { display: grid; }
+      .nav-links.open { display: grid; position: absolute; top: 100%; left: 0; right: 0; background: var(--surface-solid); padding: 12px 18px; box-shadow: 0 14px 24px #0002; border-bottom: 1px solid var(--border); max-height: 75vh; overflow: auto; }
+      .nav-links a { padding: 10px 12px; }
+      .mobile-link { display: block; }
+      .stage-body { grid-template-columns: minmax(0,1fr); }
+      .stage-info-col { padding: 24px; }
+      .stage-panel { min-height: auto; }
+      .dev-layout, .info-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+      .guide-rail { position: static; }
+      .guide-rail nav { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+      .guide-rail nav a { border: 1px solid var(--border); text-align: center; padding: 8px 3px; font-size: 13px; }
+      .guide-rail b { margin-right: 6px; }
+      .rail-extra { display: none; }
+      .qa-strip { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 740px) {
+      section { padding: 38px 0; }
+      .stage-topbar { padding: 12px; gap: 10px; }
+      .stage-steps-nav { order: 3; width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); }
+      .step-pill { justify-content: center; padding: 7px 1px; font-size: 12px; gap: 4px; }
+      .stage-device-col { padding: 16px 0; }
+      .qa-strip, .send-options { grid-template-columns: 1fr; }
+      .send-options > div + div { border-left: 0; border-top: 1px solid var(--border-strong); }
+      .qa-item { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; }
+      .qa-item p { grid-column: 2; }
+      .qa-idx { margin: 2px 0; }
+      .nav-right .btn { display: none; }
+      .guide-rail b { display: block; margin: 0; }
+      .ruler-row, .sync-item { flex-wrap: wrap; gap: 6px; }
+      .inspector-row { flex-direction: column; gap: 0; }
+      .inspector-val { text-align: left; }
+      .stage-title { font-size: 22px; }
+      .stage-info-col, .card, .qa-item, .send-options > div { padding: 18px; }
+      .setup, .checklist { padding: 0 15px; }
+    }
+    @media (max-width: 520px) {
+      h1, h2 { text-wrap: balance; }
+      h1 { font-size: clamp(24px, 7.2vw, 30px); }
+      h1 span { display: block; }
+      #dev-guide h2 span { display: block; }
+      .facts { display: grid; grid-template-columns: repeat(2, max-content); }
+      .facts span { text-align: center; }
+      .hero { padding-top: 28px; }
+      .hero-actions { margin-bottom: 22px; gap: 6px; }
+      .hero-actions .text-link { width: 100%; }
+      .nav-inner, .brand { gap: 6px; }
+      .step-pill .num { display: none; }
+      .stage-live-tag { font-size: 11px; gap: 6px; }
+      .playback { gap: 4px; }
+      .playback .btn { padding: 5px 6px; }
+      .code-bar { padding: 10px; gap: 6px; }
+      .code-tab { padding: 6px; }
+      .code-window pre { font-size: 12px; }
+      .code-window:not(.pod) pre { padding: 14px; }
+      .compare-visual { gap: 6px; padding: 6px; }
+      .cmp-pane { padding: 6px; }
+      .cmp-label, .cmp-btn-actual, .cmp-btn-design { font-size: 11px; }
+      .id-row { gap: 7px; }
+    }
+    @media (max-width: 370px) {
+      .stage-topbar { padding: 9px; }
+      .iphone { padding: 7px; }
+      .guide-rail nav a { font-size: 12px; }
+      .bot-line code { font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+  <div class="bg-spotlight" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.8V4.2A1.7 1.7 0 0 1 4.2 2.5h1.6M10.2 2.5h1.6a1.7 1.7 0 0 1 1.7 1.7v1.6M13.5 10.2v1.6a1.7 1.7 0 0 1-1.7 1.7h-1.6M5.8 13.5H4.2a1.7 1.7 0 0 1-1.7-1.7v-1.6"/><path d="M8 4.7c.4 1.9 1.4 2.9 3.3 3.3-1.9.4-2.9 1.4-3.3 3.3-.4-1.9-1.4-2.9-3.3-3.3 1.9-.4 2.9-1.4 3.3-3.3Z" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span>UI Review SDK</span>
+      </a>
+
+      <nav class="nav-links" id="mainNav" aria-label="主导航">
+        <a href="#stage">交互演示</a>
+        <a href="#qa-guide">设备端用法</a>
+        <a href="#capabilities">平台与 AI</a>
+        <a href="#dev-guide">研发接入</a>
+        <a href="#faq">常见问题</a>
+        <a class="mobile-link" href="https://yapi.hz.netease.com/ui-review-relay/" target="_blank" rel="noopener">走查平台 ↗</a>
+      </nav>
+
+      <div class="nav-right">
+        <button class="icon-btn" id="menu" aria-expanded="false" aria-controls="mainNav" aria-label="导航菜单">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" title="切换深浅色" aria-label="切换深浅色">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+        <a class="btn btn-sm btn-solid" href="https://yapi.hz.netease.com/ui-review-relay/" target="_blank" rel="noopener">
+          走查平台 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          React Native 测试包 · iOS &amp; Android
+        </div>
+        <h1>轻点即走查，<span>从真机界面直达 AI 修复</span></h1>
+        <p class="hero-sub">
+          在真机上选中控件，写下预期。截图、尺寸和组件层级随反馈一起发到项目 POPO 群，研发可以把上下文复制给 AI 辅助修复。
+        </p>
+        <div class="hero-actions">
+          <a href="#stage" class="btn btn-solid" id="tryDemo">观看走查演示</a>
+          <a href="#dev-guide" class="btn btn-outline">研发快速接入</a>
+          <a href="https://yapi.hz.netease.com/ui-review-relay/" class="btn text-link" target="_blank" rel="noopener">进入走查平台 ↗</a>
+        </div>
+
+        <!-- Interactive Stage -->
+        <div class="stage-wrapper" id="stage">
+          <div class="stage-topbar">
+            <div class="stage-live-tag"><i class="pulse-dot"></i>可随时接手 · 不会发消息</div>
+            <div class="stage-steps-nav" role="group" aria-label="演示步骤">
+              <button class="step-pill active" data-stage-btn="0"><span class="num">01</span>唤醒</button>
+              <button class="step-pill" data-stage-btn="1"><span class="num">02</span>点选</button>
+              <button class="step-pill" data-stage-btn="2"><span class="num">03</span>反馈</button>
+              <button class="step-pill" data-stage-btn="3"><span class="num">04</span>群消息</button>
+            </div>
+            <div class="playback"><button class="btn btn-sm btn-outline" id="play">播放演示</button><button class="btn btn-sm btn-outline" id="reset">重来</button></div>
+          </div>
+
+          <div class="stage-body">
+            <div class="stage-device-col">
+              <div class="iphone" id="phoneDemo" data-stage="0" data-layer="child">
+                <div class="iphone-screen">
+                  <div class="ios-statusbar">
+                    <span>9:41</span>
+                    <div class="ios-island"></div>
+                    <div class="ios-status-icons" aria-hidden="true">
+                      <svg width="14" height="10" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.8"/><rect x="5" y="5" width="2.5" height="6" rx="0.8"/><rect x="9" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="13" y="0.5" width="2.5" height="10.5" rx="0.8"/></svg>
+                      <svg width="18" height="10" viewBox="0 0 22 12" fill="none"><rect x="0.8" y="1" width="18" height="10" rx="2.6" stroke="currentColor" stroke-width="1.4"/><rect x="2.6" y="2.8" width="13.5" height="6.4" rx="1.2" fill="currentColor"/><rect x="19.8" y="4" width="1.6" height="4" rx="0.8" fill="currentColor"/></svg>
+                    </div>
+                  </div>
+                  <div class="app-ui">
+                    <div class="app-nav">
+                      <span class="app-nav-left">‹ 活动中心</span>
+                      <span class="app-chip">测试包 2.8.0</span>
+                    </div>
+                    <div class="app-hero-card">
+                      <div class="ov-box-parent">
+                        <span class="ov-caliper-parent">reward.card · 343×276 px</span>
+                      </div>
+                      <div class="app-cover">
+                        <span class="app-cover-tag">限时上新</span>
+                        <div>
+                          <div class="app-cover-title">星海漫游主题装扮</div>
+                          <div class="app-cover-sub">包含动态头像框与专属聊天背景</div>
+                        </div>
+                      </div>
+                      <div class="app-meta-row">
+                        <div>
+                          <div class="app-meta-title">全套典藏礼盒</div>
+                          <div class="app-meta-sub">已适配深色模式</div>
+                        </div>
+                        <div class="app-price">¥ 68</div>
+                      </div>
+                      <button class="app-cta-btn" id="mockTargetBtn" aria-label="选中立即领取奖励按钮">
+                        立即领取奖励
+                        <span class="ov-box" aria-hidden="true">
+                          <span class="ov-caliper">reward.claim-btn · 311×44 px</span>
+                        </span>
+                      </button>
+                    </div>
+                    <div class="app-mini-grid">
+                      <div class="app-mini-card">
+                        <div class="app-mini-label">当前积分</div>
+                        <div class="app-mini-val">2,480</div>
+                      </div>
+                      <div class="app-mini-card">
+                        <div class="app-mini-label">剩余时长</div>
+                        <div class="app-mini-val">3 天 14 时</div>
+                      </div>
+                    </div>
+                    <div class="app-tabbar">
+                      <span>首页</span>
+                      <span class="active">活动</span>
+                      <span>消息</span>
+                      <span>我的</span>
+                    </div>
+                  </div>
+
+                  <div class="ov-fab-hint">点这里试试</div>
+                  <button class="ov-fab" id="mockFab" title="点击进入走查">
+                    <span class="ov-fab-dot"></span>
+                    走查
+                  </button>
+
+                  <div class="ov-hud">
+                    <div class="ov-hud-warn">换页或滚动前，请先退出走查</div>
+                    <div class="ov-hud-auth"><span>提交人：林夏</span><span>模拟账号</span></div>
+                    <div class="ov-hud-name" id="hudLayerName">reward.claim-btn · 第 1/5 层</div>
+                    <div class="ov-hud-metrics" id="hudLayerMetrics">311×44 px · 字号 14 px · #111827</div>
+                    <div class="ov-hud-row">
+                      <button type="button" class="ov-hud-btn" id="hudExitBtn">退出</button>
+                      <button type="button" class="ov-hud-btn" id="hudUpBtn">上层</button>
+                      <button type="button" class="ov-hud-btn primary" id="hudConfirmBtn">确认</button>
+                    </div>
+                  </div>
+
+                  <div class="ov-sheet">
+                    <div class="ov-sheet-head">
+                      <span>走查反馈</span>
+                      <span class="ov-user-chip">提交人：林夏</span>
+                    </div>
+                    <div class="ov-shot">
+                      <span class="ov-shot-badge">已标注红框</span>
+                      <div class="ov-shot-mini-banner">
+                        <div style="font-size:11px;font-weight:700;">星海漫游主题装扮</div>
+                        <div style="font-size:9px;opacity:0.8;">全套典藏礼盒 · ¥68</div>
+                      </div>
+                      <div class="ov-shot-mini-btn">立即领取奖励</div>
+                    </div>
+                    <div class="ov-sheet-meta"><span data-element>reward.claim-btn</span> · ActivityCenterPage</div>
+                    <textarea class="ov-input" id="sheetInput" rows="3" aria-label="填写预期" placeholder="请写一句预期" maxlength="100">请把领取按钮的圆角从 8 px 调到 16 px，保持宽高不变。</textarea>
+                    <div class="batch-hint" id="batchNote" role="status">退出走查会保留清单，结束 App 进程会丢失。</div>
+                    <div class="ov-sheet-btns">
+                      <button type="button" class="ov-hud-btn" id="sheetBackBtn">取消</button>
+                      <button type="button" class="ov-hud-btn" id="sheetBatchBtn">加入清单</button>
+                      <button type="button" class="ov-hud-btn primary" id="sheetSubmitBtn">提交</button>
+                    </div>
+                  </div>
+
+                  <div class="ov-popo-screen">
+                    <div class="popo-chat-nav">
+                      <span>‹ 项目研发走查群 (28)</span>
+                      <span style="font-size:12px;color:#64748b;">POPO</span>
+                    </div>
+                    <div class="popo-chat-body">
+                      <div class="popo-time">今天 14:32</div>
+                      <div class="popo-msg">
+                        <div class="popo-avatar">UI</div>
+                        <div class="popo-card">
+                          <div class="popo-sender">
+                            <span>UI走查助手</span>
+                            <span class="popo-bot-tag">机器人</span>
+                          </div>
+                          <div class="popo-card-text">
+                            <strong>【预期】</strong><span id="popoLiveText">请把领取按钮的圆角从 8 px 调到 16 px，保持宽高不变。</span>
+                          </div>
+                          <div class="ov-shot" style="padding:7px;gap:5px;">
+                            <div class="ov-shot-mini-banner" style="height:40px;padding:5px 8px;">
+                              <div style="font-size:9.5px;font-weight:700;">星海漫游主题装扮</div>
+                            </div>
+                            <div class="ov-shot-mini-btn" style="padding:5px;font-size:9.5px;">立即领取奖励</div>
+                          </div>
+                          <div class="popo-card-meta">
+                            页面：ActivityCenterPage<br />
+                            元素：<span data-element>reward.claim-btn</span><br /><span data-size>311 × 44 px</span><br />
+                            提交人：林夏 · iPhone 15 Pro
+                          </div>
+                          <a href="#capabilities" class="popo-card-cta">看这条反馈如何修改 →</a>
+                        </div>
+                      </div>
+                      <div class="popo-toast">模拟消息 · 未向项目群发送</div>
+                    </div>
+                  </div>
+                  <div class="ios-homebar"></div>
+                  <div class="touch-pointer" aria-hidden="true">
+                    <span class="touch-ripple"></span>
+                    <span class="touch-dot"></span>
+                    <svg class="touch-hand" viewBox="0 0 24 24" fill="none">
+                      <path d="M9.5 11.5V4.8a1.6 1.6 0 0 1 3.2 0v5.1l.9-.4a1.5 1.5 0 0 1 2.1 1.1l.4-.1a1.5 1.5 0 0 1 1.9 1.2l.2.1a1.5 1.5 0 0 1 1.3 1.5v2.4c0 3.2-2.2 5.8-5.6 5.8h-2.1c-2.3 0-4.1-1.3-5.2-3.4l-2-3.8a1.5 1.5 0 0 1 2.4-1.7l2.5 2.4V11.5Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stage-info-col">
+              <!-- Panel 0 -->
+              <div class="stage-panel active" data-stage-panel="0">
+                <div class="stage-kicker">STEP 01 · ENTRY</div>
+                <div class="stage-title">点一下手机里的「走查」</div>
+                <p class="stage-desc">
+                  试着给活动页的「立即领取奖励」按钮提一条反馈。点击手机右下方的悬浮球，看看研发会收到什么。
+                </p>
+                <div class="inspector-box">
+                  <div class="inspector-row"><span class="inspector-key">触发方式</span><span class="inspector-val">轻点悬浮球进入走查</span></div>
+                  <div class="inspector-row"><span class="inspector-key">环境隔离</span><span class="inspector-val ok">建议仅在测试包挂载</span></div>
+                  <div class="inspector-row"><span class="inspector-key">账号登录</span><span class="inspector-val">首次提交按提示登录网易账号</span></div>
+                </div>
+              </div>
+
+              <!-- Panel 1 -->
+              <div class="stage-panel" data-stage-panel="1">
+                <div class="stage-kicker">STEP 02 · INSPECT &amp; SELECT</div>
+                <div class="stage-title">选中按钮，看看它的尺寸</div>
+                <p class="stage-desc">
+                  本例已选中领取按钮。点 <span class="kbd">上层</span> 查看整张卡片，或点按钮选回内层。点 <span class="kbd">确认</span> 后，截图会标出选中范围。
+                </p>
+                <div class="inspector-box">
+                  <div class="inspector-row"><span class="inspector-key">element.testID</span><span class="inspector-val hi" data-element>reward.claim-btn</span></div>
+                  <div class="inspector-row"><span class="inspector-key">element.measures</span><span class="inspector-val" id="inspectMetrics">311 × 44 px · fontSize 14 px</span></div>
+                  <div class="inspector-row"><span class="inspector-key">page.route</span><span class="inspector-val">ActivityCenterPage</span></div>
+                  <div class="inspector-row"><span class="inspector-key">ancestorChain</span><span class="inspector-val" id="inspectChain">View → Card → Pressable</span></div>
+                </div>
+              </div>
+
+              <!-- Panel 2 -->
+              <div class="stage-panel" data-stage-panel="2">
+                <div class="stage-kicker">STEP 03 · ANNOTATE &amp; BATCH</div>
+                <div class="stage-title">写下预期，选择发送方式</div>
+                <p class="stage-desc">
+                  试着改写预期，然后点 <span class="kbd">提交</span> 看消息预览。也可以点 <span class="kbd">加入清单</span>，确认内容后再点 <span class="kbd">全部提交</span>。
+                </p>
+                <div class="inspector-box">
+                  <div class="inspector-row"><span class="inspector-key">标注截图</span><span class="inspector-val ok">截图保留所选范围</span></div>
+                  <div class="inspector-row"><span class="inspector-key">批量清单</span><span class="inspector-val">退出走查换页后清单自动保留</span></div>
+                  <div class="inspector-row"><span class="inspector-key">异常兜底</span><span class="inspector-val">失败条目保留，重试仅补发失败项</span></div>
+                </div>
+              </div>
+
+              <!-- Panel 3 -->
+              <div class="stage-panel" data-stage-panel="3">
+                <div class="stage-kicker">STEP 04 · POPO &amp; AI HANDOFF</div>
+                <div class="stage-title">群里看反馈，平台上跟进修复</div>
+                <p class="stage-desc">
+                  实际提交后，项目群会收到通知。研发从消息进入平台，点击「复制给 AI」即可带上已有的路由、组件信息和图片链接。<a href="#capabilities">查看修复示例 ↓</a>
+                </p>
+                <div class="inspector-box">
+                  <div class="inspector-row"><span class="inspector-key">POPO 群推送</span><span class="inspector-val ok">单条卡片 / 批量汇总一条不刷屏</span></div>
+                  <div class="inspector-row"><span class="inspector-key">截图与设计稿</span><span class="inspector-val hi">图片链接默认 7 天有效</span></div>
+                  <div class="inspector-row"><span class="inspector-key">状态同步</span><span class="inspector-val">已修复变更支持归并后一次同步群</span></div>
+                </div>
+              </div>
+
+              <div class="stage-footer-tip">
+                <a href="#qa-guide">查看设备端用法 ↓</a>
+                <button class="btn btn-outline btn-sm" id="next">进入走查 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Device Guide for QA / PM / Design -->
+    <section id="qa-guide">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">01 · FOR QA, PM &amp; DESIGN</div>
+          <h2>选中问题，写下预期，再决定怎么发</h2>
+          <p class="sec-sub">打开已接入 SDK 的测试包即可开始。首次提交如需登录，点「去登录」完成网易账号授权后切回 App。</p>
+        </div>
+        <div class="qa-strip">
+          <div class="qa-item"><div class="qa-idx">01</div><h3>点「走查」</h3><p>悬浮球挡住内容时可拖到一旁。走查中需要滚动或换页时，先点「退出」。</p></div>
+          <div class="qa-item"><div class="qa-idx">02</div><h3>选出问题范围</h3><p>点控件或拖框后点「确认」。点「上层」可选父容器。想保留原画面，未选中时点「截当前页」。</p></div>
+          <div class="qa-item"><div class="qa-idx">03</div><h3>写清预期</h3><p>写明哪里要改、预期是什么。例如「领取按钮圆角改为 16 px，保持宽高不变」。提交前检查截图内容。</p></div>
+        </div>
+        <div class="send-options">
+          <div><h3>只报一条 <span>→</span> 提交</h3><p>直接通知项目群，研发可从消息卡片查看截图和预期。</p></div>
+          <div><h3>连续走查 <span>→</span> 加入清单</h3><p>退出走查后可换页收集，最后打开清单点「全部提交」。<strong>结束 App 进程会丢失未提交的清单。</strong></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Capabilities -->
+    <section id="capabilities">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">02 · Platform &amp; AI</div>
+          <h2>一条圆角反馈，研发怎么处理？</h2>
+          <p class="sec-sub">模拟案例 · 沿用演示中的活动页。研发打开群消息，在反馈详情中对照设计稿，再把问题和定位信息交给 AI。</p>
+        </div>
+        <div class="bento">
+          <article class="card span-7 spotlight-card">
+            <span class="card-tag">01 / 定位</span>
+            <h3>从反馈详情复制给 AI</h3>
+            <p>可单条复制，也可在列表中批量勾选。上传设计稿后，复制内容会一并附上对照图链接。以下为节选。</p>
+            <div class="mini-visual">
+              <div class="ai-preview">
+                <div class="h">## 修改预期</div>
+                <div>领取按钮圆角从 8 px 改为 16 px，保持宽高不变。</div>
+                <br>
+                <div class="h">## 定位信息</div>
+                <div>页面　 ActivityCenterPage</div>
+                <div>testID　reward.claim-btn</div>
+                <div>尺寸　 311 × 44 px</div>
+                <div class="sig">附件　 标注截图 · 设计稿</div>
+              </div>
+            </div>
+          </article>
+          <article class="card span-5 spotlight-card">
+            <span class="card-tag">02 / 验收</span>
+            <h3>对照设计稿，复查按钮圆角</h3>
+            <p>切换修改前后的模拟效果。除了圆角，还要确认按钮尺寸、文案和位置保持不变。</p>
+            <div class="mini-visual">
+              <div class="compare-visual" id="comparison">
+                <div class="cmp-pane">
+                  <div class="cmp-label" id="radius" aria-live="polite">修改前 · 8 px</div>
+                  <div class="cmp-btn-actual">立即领取奖励</div>
+                </div>
+                <div class="cmp-pane">
+                  <div class="cmp-label">设计稿 · 16 px</div>
+                  <div class="cmp-btn-design">立即领取奖励</div>
+                </div>
+              </div>
+              <button class="btn btn-outline btn-sm" id="compareBtn" aria-pressed="false">查看修改后</button>
+            </div>
+          </article>
+
+          <article class="card span-6 spotlight-card">
+            <span class="card-tag">DESIGN METRICS</span>
+            <h3>自动换算设计稿 px 与系统字体缩放</h3>
+            <p>
+              工具条、POPO 消息与 AI 文本统一展示设计稿 px。开启系统大字体时，可对照估算字号与实际渲染值。
+            </p>
+            <div class="mini-visual">
+              <div class="ruler-visual">
+                <div class="ruler-row">
+                  <span style="color:var(--text-2);">等比适配换算</span>
+                  <span class="ruler-mono">390pt 屏幕 → 375px 设计稿</span>
+                </div>
+                <div class="ruler-row">
+                  <span style="color:var(--text-2);">系统大字体反推</span>
+                  <span><span class="ruler-mono">实际 17px</span> → <span class="ruler-badge">估算设计稿 14px</span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="card span-6 spotlight-card">
+            <span class="card-tag">POPO SYNC</span>
+            <h3>记录处理进度，合并通知项目群</h3>
+            <p>
+              研发修改反馈状态自动记录操作人与时间，支持在顶部预览所有未同步变更、逐条筛选，一键合并成一条精简消息发回项目 POPO 群。
+            </p>
+            <div class="mini-visual">
+              <div class="sync-visual">
+                <div class="sync-item">
+                  <span>#1 按钮圆角偏直角</span>
+                  <span class="status-flow"><span class="st-old">待处理</span> → <span class="st-new">已修复</span></span>
+                </div>
+                <div class="sync-item">
+                  <span>#2 标题超两行未省略</span>
+                  <span class="status-flow"><span class="st-old">待处理</span> → <span class="st-new">已修复</span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Developer Integration -->
+    <section id="dev-guide">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-kicker">03 · React Native</div>
+          <h2>挂载一个组件，<span>为测试包开启 UI 走查</span></h2>
+          <p class="sec-sub">只需填写 <code>projectId</code>。SDK 内置公共转发服务，群号由平台维护，无需自建后端。</p>
+          <div class="facts"><span>iOS / Android</span><span>内网 npm</span><span>仅在测试包挂载</span><span>首次需原生构建</span></div>
+        </div>
+        <div class="dev-layout">
+          <aside class="guide-rail">
+            <nav aria-label="接入步骤">
+              <a href="#prepare"><b>01</b>准备项目</a>
+              <a href="#install"><b>02</b>安装 SDK</a>
+              <a href="#mount"><b>03</b>挂载组件</a>
+              <a href="#verify"><b>04</b>验证接入</a>
+            </nav>
+            <div class="rail-extra"><a href="#faq">常见问题与排查</a><a href="https://popo.netease.com/static/html/open_popo.html?ssid=liangyuqian@corp.netease.com&amp;sstp=0" target="_blank" rel="noopener">联系维护人 ↗</a></div>
+          </aside>
+          <div class="steps">
+            <article id="prepare">
+              <h3><span>01</span>准备项目</h3>
+              <p>已有项目？在<a href="https://yapi.hz.netease.com/ui-review-relay/settings" target="_blank" rel="noopener">项目管理 ↗</a> 核对群号和项目 ID，确认机器人已在群里，就可以<a href="#install">开始安装 ↓</a></p>
+              <div class="setup">
+                <div>
+                  <h4>把「UI走查助手」拉进项目 POPO 群</h4>
+                  <div class="bot-line"><code id="robot">9393ee7b@app.robot.popo.com</code><button class="copy-btn" data-copy="robot">复制账号</button></div>
+                </div>
+                <div>
+                  <h4>登记项目 ID 和 POPO 群号</h4>
+                  <p>在项目管理页填写项目 ID 和纯数字群号（tid）。新增或修改需要管理口令，没有权限可联系维护人协助登记。</p>
+                  <div class="action-line">
+                    <a class="btn btn-sm btn-solid" href="https://yapi.hz.netease.com/ui-review-relay/settings" target="_blank" rel="noopener">前往项目管理 ↗</a>
+                    <a href="https://popo.netease.com/static/html/open_popo.html?ssid=liangyuqian@corp.netease.com&amp;sstp=0" target="_blank" rel="noopener">联系维护人 ↗</a>
+                  </div>
+                </div>
+              </div>
+              <label class="id-row" for="project"><strong>用我的项目 ID 生成示例</strong><input id="project" type="text" placeholder="your-project" spellcheck="false" autocomplete="off" aria-describedby="idHint"></label>
+              <p id="idHint" class="hint" aria-live="polite">选填，仅在本页替换第 03 步的代码，不会登记项目。</p>
+            </article>
+            <article id="install">
+              <h3><span>02</span>安装 SDK</h3>
+              <p>连上内网，在 React Native 应用根目录运行。按项目使用的包管理器选择命令。</p>
+              <div class="code-window">
+                <div class="code-bar">
+                  <div class="code-tabs" role="group" aria-label="包管理器">
+                    <button class="code-tab" aria-pressed="true" data-pane="pnpm">pnpm</button>
+                    <button class="code-tab" aria-pressed="false" data-pane="npm">npm</button>
+                    <button class="code-tab" aria-pressed="false" data-pane="yarn">Yarn 1</button>
+                  </div>
+                  <button class="copy-btn" data-copy="active">复制命令</button>
+                </div>
+                <pre id="pnpm">pnpm add @vcharacter/ui-review-sdk-react-native --registry=http://rnpm.hz.netease.com</pre>
+                <pre id="npm" hidden>npm install @vcharacter/ui-review-sdk-react-native --registry=http://rnpm.hz.netease.com</pre>
+                <pre id="yarn" hidden>yarn add @vcharacter/ui-review-sdk-react-native --registry http://rnpm.hz.netease.com</pre>
+              </div>
+              <p><strong>Android</strong> 使用 RN 自动链接。<strong>iOS</strong> 还需在应用根目录运行以下命令。</p>
+              <div class="code-window pod"><pre id="pod">cd ios &amp;&amp; pod install</pre><button class="copy-btn" data-copy="pod">复制命令</button></div>
+            </article>
+            <article id="mount">
+              <h3><span>03</span>挂载组件</h3>
+              <p>在 App 根组件中，把 <code>UIReviewOverlay</code> 放在导航组件后面，与它同级。项目 ID 要和平台登记的值完全一致。</p>
+              <div class="code-window">
+                <div class="code-bar">
+                  <div class="code-tabs" role="group" aria-label="接入代码">
+                    <button class="code-tab" aria-pressed="true" data-pane="minimal">最小接入</button>
+                    <button class="code-tab" aria-pressed="false" data-pane="full">完整 App.tsx</button>
+                  </div>
+                  <button class="copy-btn" data-copy="active">复制代码</button>
+                </div>
+                <pre id="minimal"><span class="tk-k">import</span> { UIReviewOverlay } <span class="tk-k">from</span> <span class="tk-s">'@vcharacter/ui-review-sdk-react-native'</span>;
+
+<span class="tk-c">// 在根组件返回的 JSX 中加入</span>
+{isTestBuild &amp;&amp; &lt;<span class="tk-t">UIReviewOverlay</span> projectId=<span class="tk-s">"<span data-project>your-project</span>"</span> /&gt;}</pre>
+                <pre id="full" hidden><span class="tk-k">import</span> React <span class="tk-k">from</span> <span class="tk-s">'react'</span>;
+<span class="tk-k">import</span> { Text, View } <span class="tk-k">from</span> <span class="tk-s">'react-native'</span>;
+<span class="tk-k">import</span> { UIReviewOverlay } <span class="tk-k">from</span> <span class="tk-s">'@vcharacter/ui-review-sdk-react-native'</span>;
+
+<span class="tk-c">// 本地开发示例，分发测试包时换成项目的测试包标记</span>
+<span class="tk-k">const</span> isTestBuild = __DEV__;
+
+<span class="tk-k">export default function</span> <span class="tk-f">App</span>() {
+  <span class="tk-k">return</span> (
+    &lt;View style={{ flex: 1, justifyContent: 'center' }}&gt;
+      &lt;Text testID="home.title"&gt;走查示例&lt;/Text&gt;
+      {isTestBuild &amp;&amp; (
+        &lt;<span class="tk-t">UIReviewOverlay</span> projectId=<span class="tk-s">"<span data-project>your-project</span>"</span> /&gt;
+      )}
+    &lt;/View&gt;
+  );
+}</pre>
+              </div>
+              <p class="hint"><code>isTestBuild</code> 由项目提供。<code>__DEV__</code> 适合本地调试，分发的 Release 测试包里通常为 false。<a href="#prepare">填写项目 ID ↑</a></p>
+              <details>
+                <summary>进阶配置与参数表</summary>
+                <p>按需添加路由和设计稿宽度。例如，项目以 390 px 设计稿等比适配时，可在已有组件上添加以下属性。把示例路由换成当前页面的实际名称。</p>
+                <div class="code-window"><pre>designWidth={390}
+getPageContext={() =&gt; ({ route: 'ActivityCenterPage' })}</pre></div>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="UIReviewOverlay 参数表">
+                  <table>
+                    <thead><tr><th>参数</th><th>类型</th><th>默认值</th><th>用途</th></tr></thead>
+                    <tbody>
+                      <tr><td>projectId</td><td>string</td><td>必填</td><td>归档项目与群消息路由</td></tr>
+                      <tr><td>enabled</td><td>boolean</td><td>true</td><td>控制走查入口</td></tr>
+                      <tr><td>getPageContext</td><td>() =&gt; RawPageContext | undefined</td><td>未设置</td><td>提供路由、弹窗和场景标签</td></tr>
+                      <tr><td>allowedScenarioKeys</td><td>readonly string[]</td><td>[]</td><td>允许上报的场景标签键</td></tr>
+                      <tr><td>designWidth</td><td>number</td><td>按逻辑值 1:1</td><td>等比适配时填写设计稿宽度</td></tr>
+                      <tr><td>otaVersion</td><td>string</td><td>未设置</td><td>记录热更新版本</td></tr>
+                      <tr><td>submitAdapter</td><td>SubmitAdapter</td><td>公共转发服务</td><td>自定义上报通道</td></tr>
+                      <tr><td>onEnterReview / onExitReview</td><td>() =&gt; void</td><td>未设置</td><td>进入或退出走查时回调</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+              <div class="notice-bar"><div><strong>接下来，重新构建并安装测试包。</strong> 首次接入包含原生模块，仅更新 JS 或发布 OTA 无法完成安装。</div></div>
+            </article>
+            <article id="verify">
+              <h3><span>04</span>验证接入 <small id="count" aria-live="polite">0 / 4</small></h3>
+              <p>选一个不含敏感信息的页面，写一条「SDK 接入验证，请忽略」。实际提交会通知项目群，首次提交如需登录，请在浏览器授权后切回 App。</p>
+              <div class="checklist">
+                <label><input type="checkbox">打开测试包，能看到「走查」悬浮球。</label>
+                <label><input type="checkbox">点选元素并确认，反馈面板中能看到标注图。</label>
+                <label><input type="checkbox">提交后，目标 POPO 群收到反馈卡片。</label>
+                <label><input type="checkbox">从卡片打开详情，能查看截图并复制给 AI。</label>
+              </div>
+              <div class="action-line"><a class="btn btn-sm btn-solid" href="https://yapi.hz.netease.com/ui-review-relay/" target="_blank" rel="noopener">打开走查平台 ↗</a><a href="#faq">遇到问题？查看排查方法 ↓</a></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container info-grid">
+        <div class="sec-head">
+          <div class="sec-kicker">04 · FAQ</div>
+          <h2>常见问题与排查</h2>
+          <p class="sec-sub">需要协助时，请说明项目 ID、系统和 SDK 版本，以及在哪一步遇到问题。</p>
+          <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="https://popo.netease.com/static/html/open_popo.html?ssid=liangyuqian@corp.netease.com&amp;sstp=0">联系维护人 ↗</a>
+        </div>
+        <div>
+          <details><summary>装好后没有悬浮球，先查哪里？</summary><p>确认安装的是重新构建的测试包。检查测试包标记是否为 true、组件是否在根视图中挂载，以及 enabled 是否被设为 false。分发包尤其要检查 __DEV__ 的值。</p></details>
+          <details><summary>提交后群里没有消息怎么办？</summary><p>先查看 App 提示，按需完成网易账号登录并确认网络可访问转发服务。再去<a href="https://yapi.hz.netease.com/ui-review-relay/settings" target="_blank" rel="noopener">项目管理 ↗</a> 核对项目 ID、纯数字群号和群成员中的「UI走查助手」。批量失败时，保留清单并重试未发送的条目。</p></details>
+          <details><summary>会影响正式包吗？能临时关闭吗？</summary><p>正式包建议不挂载组件。运行时可用 <code>enabled={false}</code> 关闭入口。JS 条件渲染无法排除已自动链接的原生依赖，如需完全移除，请检查各构建配置和最终产物。</p></details>
+          <details><summary>支持哪些系统、RN 版本和架构？</summary><p>当前 Podspec 要求 iOS 15.1+。Android 优先沿用宿主 minSdk，未指定时默认 24。示例使用 RN 0.81.4，Android 示例开启新架构。其他版本与架构组合暂无完整验证矩阵，接入时请在目标机型走完<a href="#verify">验收清单</a>。</p></details>
+          <details><summary>需要额外申请系统权限或配置登录回跳吗？</summary><p>SDK 的 Android 清单未声明额外权限。宿主需具备网络访问能力。默认登录流程使用系统浏览器，完成网易账号授权后手动切回 App，无需配置 URL Scheme。</p></details>
+          <details><summary>需要给每个业务组件加 testID 吗？</summary><p>基础走查可直接用。已有的 testID 会帮助研发定位组件，没有时可参考元素文本与类名。建议优先给关键按钮加稳定的 testID，并通过 getPageContext 提供当前路由。</p></details>
+          <details><summary>走查会影响操作或性能吗？</summary><p>未进入走查时显示悬浮入口。进入走查后，点按和拖动用于选区，换页前先退出。确认选区或截当前页时才生成截图。暂无统一的耗时或内存基准，建议在低端目标机上检查滑动、截图和多条清单的内存占用。</p></details>
+          <details><summary>反馈会上传什么？谁可以看到图片？</summary><p>提交会上传截图、预期、项目 ID、设备与版本信息，并按选区和配置附上元素文本、层级、页面上下文等，登录后可显示提交人。项目群会收到通知，平台需网易账号登录。</p><p>「复制给 AI」中的图片链接默认 7 天有效。能访问服务且持有有效链接的人可免登录查看图片。请避开含敏感信息的页面，只向获准使用的工具或人员分享。</p></details>
+          <details><summary>字号与设计稿对不上怎么办？</summary><p>按屏宽等比缩放的项目要检查 designWidth。开启系统大字体时请区分实际渲染值和估算值。若文本关闭了 allowFontScaling，反推的字号可能偏小。</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Links -->
+    <section id="links" style="padding-top: 24px;">
+      <div class="container">
+        <div class="links-row">
+          <a class="portal-card" href="https://yapi.hz.netease.com/ui-review-relay/" target="_blank" rel="noopener">
+            <div class="portal-head"><span>走查平台</span><span>↗</span></div>
+            <div class="portal-desc">查看项目反馈列表、设计稿对比、状态流转与一键复制给 AI（需网易账号登录）。</div>
+            <div class="portal-url">yapi.hz.netease.com/ui-review-relay/</div>
+          </a>
+          <a class="portal-card" href="https://yapi.hz.netease.com/ui-review-relay/settings" target="_blank" rel="noopener">
+            <div class="portal-head"><span>项目管理（群号配置）</span><span>↗</span></div>
+            <div class="portal-desc">在线新增或维护 projectId 与 POPO 群号的对应关系。</div>
+            <div class="portal-url">yapi.hz.netease.com/ui-review-relay/settings</div>
+          </a>
+          <a class="portal-card" href="http://npm.hz.netease.com/package/@vcharacter/ui-review-sdk-react-native" target="_blank" rel="noopener">
+            <div class="portal-head"><span>SDK 版本与更新记录</span><span>↗</span></div>
+            <div class="portal-desc">前往内网 npm 查看最新版本、历史发布记录及完整接入文档。</div>
+            <div class="portal-url">npm.hz.netease.com/package/@vcharacter/ui-review-sdk-react-native</div>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      UI 走查智能平台 · 元气事业部-LOFTER业务中心-AI创新部-技术组开发<span class="dot">·</span>由 <a href="https://popo.netease.com/static/html/open_popo.html?ssid=liangyuqian@corp.netease.com&amp;sstp=0" target="_blank" rel="noopener" title="点击唤起 POPO 单聊联系开发者">liangyuqian@corp.netease.com</a> 维护<span class="dot">·</span>有问题欢迎联系
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const one = selector => document.querySelector(selector);
+      const all = selector => [...document.querySelectorAll(selector)];
+      const root = document.documentElement;
+      const themeKey = 'ui-review-guide-preview-theme';
+      try {
+        const theme = localStorage.getItem(themeKey);
+        if (['light','dark'].includes(theme)) root.dataset.theme = theme;
+      } catch {}
+      one('#themeToggle').onclick = () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem(themeKey, root.dataset.theme); } catch {}
+      };
+
+      const menu = one('#menu');
+      function toggleMenu(show) {
+        menu.setAttribute('aria-expanded', String(show));
+        one('#mainNav').classList.toggle('open', show);
+      }
+      menu.onclick = () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true');
+      document.addEventListener('click', event => {
+        if (!menu.contains(event.target)) toggleMenu(false);
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          toggleMenu(false);
+          menu.focus();
+        }
+      });
+      const navGroups = ['#mainNav', '.guide-rail nav'].map(group =>
+        all(group+' a[href^="#"]').map(link => [link, one(link.hash)]));
+      function highlight() {
+        navGroups.forEach(group => {
+          let current;
+          for (const [link, target] of group) {
+            if (target.getBoundingClientRect().top <= 135) current = link;
+          }
+          if (!current && group === navGroups[1]) current = group[0][0];
+          for (const [link] of group) {
+            if (link === current) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          }
+        });
+      }
+      window.addEventListener('scroll', highlight, {passive:true});
+      window.addEventListener('resize', highlight);
+      highlight();
+
+      // In-page simulation. All draft text stays in this document.
+      const phone = one('#phoneDemo');
+      const play = one('#play');
+      const input = one('#sheetInput');
+      const note = one('#batchNote');
+      const initialNote = note.textContent;
+      const layerText = {
+        child: ['reward.claim-btn', '311 × 44 px', '字号 14 px · #111827', 'View → Card → Pressable', input.defaultValue],
+        parent: ['reward.card', '343 × 276 px', '背景 #FFFFFF', 'View → Card', '请把礼盒卡片的左右边距调为 16 px。']
+      };
+      const drafts = {};
+      const steps = all('[data-stage-btn]');
+      const durations = [3600, 4600, 5600, 6200];
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let stage = 0, queued = false;
+      let autoplay = !reducedMotion.matches;
+      let inView = false, frame = 0, elapsed = 0, lastTick = 0;
+
+      // Keep playback intent separate from temporary offscreen pauses.
+      function tick(now) {
+        elapsed += Math.max(0, now - lastTick);
+        lastTick = now;
+        if (elapsed >= durations[stage]) {
+          show((stage + 1) % steps.length, true);
+        }
+        if (!reducedMotion.matches) {
+          steps[stage].style.setProperty('--progress', elapsed / durations[stage]);
+        }
+        frame = requestAnimationFrame(tick);
+      }
+      function syncPlayback() {
+        const playing = autoplay && inView && !document.hidden;
+        phone.classList.toggle('playing', playing);
+        play.textContent = autoplay ? '暂停演示' : (elapsed || stage ? '继续播放' : '播放演示');
+        if (playing && !frame) {
+          lastTick = performance.now();
+          frame = requestAnimationFrame(tick);
+        } else if (!playing && frame) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+        }
+      }
+      function stop() {
+        autoplay = false;
+        syncPlayback();
+      }
+      function selectLayer(layer) {
+        const parent = layer === 'parent';
+        const [id, size, style, chain, example] = layerText[layer];
+        phone.dataset.layer = layer;
+        all('[data-element]').forEach(el => el.textContent = id);
+        one('[data-size]').textContent = size;
+        one('#hudLayerName').textContent = id + (parent ? ' · 第 2/5 层' : ' · 第 1/5 层');
+        one('#hudLayerMetrics').textContent = size + ' · ' + style;
+        one('#inspectMetrics').textContent = size + ' · ' + style;
+        one('#inspectChain').textContent = chain;
+        one('#hudUpBtn').textContent = parent ? '下层' : '上层';
+        input.value = drafts[layer] ?? example;
+      }
+      function queueMode(value) {
+        queued = value;
+        input.readOnly = value;
+        note.textContent = value ? '清单中有 1 条，尚未发送。结束 App 进程会丢失清单。' : initialNote;
+        one('#sheetBatchBtn').hidden = value;
+        one('#sheetBackBtn').textContent = value ? '返回编辑' : '取消';
+        one('#sheetSubmitBtn').textContent = value ? '全部提交' : '提交';
+        one('.ov-sheet-btns').style.gridTemplateColumns = value ? '1fr 1fr' : '';
+        one('.ov-sheet-head span').textContent = value ? '清单（1）' : '走查反馈';
+      }
+      function show(idx, auto = false) {
+        elapsed = 0;
+        steps[stage].style.removeProperty('--progress');
+        if (idx === 3) {
+          one('#popoLiveText').textContent = input.value.trim() || layerText[phone.dataset.layer][4];
+          one('.popo-card-text strong').textContent = queued ? '【清单汇总 · 1 条】' : '【预期】';
+          one('.popo-chat-body').scrollTop = 0;
+        }
+        queueMode(false);
+        stage = idx;
+        if (!auto) stop();
+        phone.style.setProperty('--duration', durations[idx] + 'ms');
+        phone.dataset.stage = String(idx);
+        steps.forEach((btn,i) => {
+          btn.classList.toggle('active', i === idx);
+          btn.setAttribute('aria-pressed', String(i === idx));
+        });
+        all('[data-stage-panel]').forEach((panel,i) => panel.classList.toggle('active', i === idx));
+        ['#mockFab','.ov-hud','.ov-sheet','.ov-popo-screen'].forEach((s,i) => one(s).inert = idx !== i);
+        one('#mockTargetBtn').inert = idx !== 1;
+        one('#next').textContent = ['进入走查 →','确认选区 →','预览群消息 →','再试一次 ↺'][idx];
+      }
+      function restart(shouldPlay, clearDrafts = false) {
+        if (clearDrafts) {
+          delete drafts.parent;
+          delete drafts.child;
+        }
+        autoplay = shouldPlay;
+        selectLayer('child');
+        show(0, true);
+        syncPlayback();
+      }
+      function validInput() {
+        if (input.value.trim()) return true;
+        note.textContent = '请先写一句预期。';
+        input.focus();
+        return false;
+      }
+      one('#reset').onclick = () => restart(autoplay, true);
+      one('#tryDemo').onclick = () => restart(true);
+      play.onclick = () => {
+        autoplay = !autoplay;
+        syncPlayback();
+      };
+      one('#next').onclick = () => {
+        if (stage === 3) return restart(false, true);
+        if (stage !== 2 || validInput()) show(stage + 1);
+      };
+      // A touch scroll over the phone should not disable autoplay.
+      phone.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch') stop();
+      });
+      phone.addEventListener('click', stop, true);
+      phone.addEventListener('focusin', stop);
+      steps.forEach((btn,i) => btn.onclick = () => show(i));
+      one('#mockFab').onclick = () => show(1);
+      one('#mockTargetBtn').onclick = () => selectLayer('child');
+      one('#hudUpBtn').onclick = () => selectLayer(phone.dataset.layer === 'child' ? 'parent' : 'child');
+      one('#hudExitBtn').onclick = () => show(0);
+      one('#hudConfirmBtn').onclick = () => show(2);
+      input.oninput = () => {
+        stop();
+        drafts[phone.dataset.layer] = input.value;
+        note.textContent = initialNote;
+      };
+      one('#sheetBackBtn').onclick = () => queued ? queueMode(false) : show(1);
+      one('#sheetBatchBtn').onclick = () => { if (validInput()) queueMode(true); };
+      one('#sheetSubmitBtn').onclick = () => { if (validInput()) show(3); };
+      restart(autoplay);
+      document.addEventListener('visibilitychange', syncPlayback);
+      reducedMotion.addEventListener('change', stop);
+      const observer = new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].intersectionRatio >= 0.25;
+        syncPlayback();
+      }, {threshold: 0.25, rootMargin: '-64px 0px 0px'});
+      observer.observe(phone);
+
+      one('#compareBtn').onclick = event => {
+        const fixed = one('#comparison').classList.toggle('fixed');
+        one('#radius').textContent = fixed ? '修改后 · 16 px' : '修改前 · 8 px';
+        event.currentTarget.textContent = fixed ? '查看修改前' : '查看修改后';
+        event.currentTarget.setAttribute('aria-pressed', String(fixed));
+      };
+      all('.spotlight-card').forEach(card => {
+        card.onmousemove = event => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', (event.clientX-rect.left)+'px');
+          card.style.setProperty('--my', (event.clientY-rect.top)+'px');
+        };
+      });
+
+      const project = one('#project');
+      const hint = one('#idHint');
+      const defaultHint = hint.textContent;
+      function personalize() {
+        const id = project.value;
+        const valid = !id || /^[A-Za-z0-9._-]{1,64}$/.test(id);
+        const value = valid && id ? id : 'your-project';
+        all('[data-project]').forEach(el => el.textContent = value);
+        project.setAttribute('aria-invalid', String(!valid));
+        hint.classList.toggle('error', !valid);
+        hint.textContent = !valid ? '请使用 1–64 位英文字母、数字、点、下划线或短横线。' :
+          id ? '第 03 步代码已更新。请确认项目 ID 已在平台登记。' : defaultHint;
+        one('#mount [data-copy]').disabled = !valid;
+      }
+      project.oninput = personalize;
+      personalize();
+      const resetCopy = new WeakMap();
+      all('[data-pane]').forEach(button => {
+        button.onclick = () => {
+          const box = button.closest('.code-window');
+          box.querySelectorAll('[data-pane]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+          box.querySelectorAll('pre').forEach(pre => pre.hidden = pre.id !== button.dataset.pane);
+          resetCopy.get(box.querySelector('[data-copy]'))();
+        };
+      });
+      function fallback(text, button) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+        document.body.appendChild(area);
+        try {
+          area.select();
+          return document.execCommand('copy');
+        } catch { return false; }
+        finally { area.remove(); button.focus({preventScroll:true}); }
+      }
+      all('[data-copy]').forEach(button => {
+        const label = button.textContent;
+        let timeout;
+        button.setAttribute('aria-live', 'polite');
+        resetCopy.set(button, () => {
+          clearTimeout(timeout);
+          button.textContent = label;
+          button.classList.remove('copied');
+        });
+        button.onclick = async () => {
+          const source = button.dataset.copy === 'active'
+            ? button.closest('.code-window').querySelector('pre:not([hidden])')
+            : document.getElementById(button.dataset.copy);
+          const text = source.textContent.trim();
+          resetCopy.get(button)();
+          let copied;
+          try { await navigator.clipboard.writeText(text); copied = true; }
+          catch { copied = fallback(text, button); }
+          if (!copied) {
+            const range = document.createRange();
+            range.selectNodeContents(source);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          button.textContent = copied ? '已复制' : '请手动复制';
+          button.classList.toggle('copied', copied);
+          timeout = setTimeout(resetCopy.get(button), 2000);
+        };
+      });
+      function progress() {
+        const done = all('.checklist input:checked').length;
+        one('#count').textContent = done === 4 ? '✓ 已完成 4 / 4' : done+' / 4';
+      }
+      one('.checklist').onchange = progress;
+      progress();
+    })();
+  </script>
+</body>
+</html>
