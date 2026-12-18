@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,35 +7,7 @@
   <title>UI Review SDK · 使用与接入指南（新版预览）</title>
   <style>
     :root {
-      --bg: #050608;
-      --bg-2: #0a0c10;
-      --surface: rgba(255, 255, 255, 0.032);
-      --surface-hover: rgba(255, 255, 255, 0.055);
-      --surface-solid: #0f1117;
-      --surface-elevated: #141720;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --specular: rgba(255, 255, 255, 0.12);
-      --text: #f5f7fa;
-      --text-2: #a1a8b8;
-      --text-3: #687082;
-      --accent: #3b82f6;
-      --accent-bright: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --violet: #8b5cf6;
-      --emerald: #10b981;
-      --rose: #f43f5e;
-      --amber: #f59e0b;
-      --nav-bg: rgba(5, 6, 8, 0.72);
-      --grid-line: rgba(255, 255, 255, 0.032);
-      --hero-title-grad: linear-gradient(180deg, #ffffff 15%, rgba(255, 255, 255, 0.62) 100%);
-      --code-bg: #080a0f;
-      --shadow-stage: 0 36px 96px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
-      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    [data-theme="light"] {
+      color-scheme: light;
       --bg: #fafaf9;
       --bg-2: #f4f4f2;
       --surface: rgba(255, 255, 255, 0.85);
@@ -51,11 +23,17 @@
       --accent: #2563eb;
       --accent-bright: #1d4ed8;
       --accent-soft: rgba(37, 99, 235, 0.09);
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --amber: #f59e0b;
       --nav-bg: rgba(250, 250, 249, 0.78);
       --grid-line: rgba(15, 23, 42, 0.035);
       --hero-title-grad: linear-gradient(180deg, #09090b 20%, #3f3f46 100%);
       --code-bg: #0c0e14;
       --shadow-stage: 0 32px 80px rgba(15, 23, 42, 0.10), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Inter", sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,7 +48,6 @@
       color: var(--text);
       line-height: 1.6;
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
     }
 
     /* Architectural Background */
@@ -95,11 +72,8 @@
       height: 620px;
       pointer-events: none;
       z-index: 0;
-      background: radial-gradient(ellipse at center, rgba(59, 130, 246, 0.16) 0%, rgba(139, 92, 246, 0.08) 38%, transparent 70%);
-      filter: blur(20px);
-    }
-    [data-theme="light"] .bg-spotlight {
       background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.10) 0%, rgba(139, 92, 246, 0.06) 40%, transparent 70%);
+      filter: blur(20px);
     }
 
     /* Navigation */
@@ -291,13 +265,12 @@
     .stage-steps-nav {
       display: flex;
       gap: 4px;
-      background: rgba(0, 0, 0, 0.24);
+      background: #eeeeec;
       padding: 4px;
       border-radius: 11px;
       border: 1px solid var(--border);
       flex-wrap: wrap;
     }
-    [data-theme="light"] .stage-steps-nav { background: #eeeeec; }
     .step-pill {
       border: none;
       background: transparent;
@@ -316,12 +289,8 @@
     .step-pill .num { font-family: var(--font-mono); font-size: 11px; opacity: 0.6; }
     .step-pill:hover { color: var(--text); }
     .step-pill.active {
-      background: var(--surface-elevated);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.22), inset 0 1px 0 var(--specular);
-    }
-    [data-theme="light"] .step-pill.active {
       background: #ffffff;
+      color: var(--text);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .stage-live-tag {
@@ -1139,7 +1108,7 @@
     }
     .ruler-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; gap: 10px; }
     .ruler-mono { font-family: var(--font-mono); font-size: 12px; color: var(--text); font-weight: 600; }
-    .ruler-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: var(--emerald); font-weight: 600; }
+    .ruler-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #047857; font-weight: 600; }
 
     .sync-visual {
       background: var(--bg-2);
@@ -1152,8 +1121,8 @@
     }
     .sync-item { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--text-2); }
     .status-flow { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600; }
-    .st-old { color: var(--amber); background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 999px; }
-    .st-new { color: var(--emerald); background: rgba(16, 185, 129, 0.14); padding: 2px 8px; border-radius: 999px; }
+    .st-old { color: #934900; background: rgba(245, 158, 11, 0.12); padding: 2px 8px; border-radius: 999px; }
+    .st-new { color: #047857; background: rgba(16, 185, 129, 0.14); padding: 2px 8px; border-radius: 999px; }
 
     /* Device guide */
     .qa-strip {
@@ -1352,8 +1321,6 @@
     .cmp-btn-actual { border-radius: 8px; outline: 2px solid var(--rose); transition: border-radius .3s ease; }
     .fixed .cmp-btn-actual { border-radius: 16px; outline-color: var(--emerald); }
     #compareBtn { width: 100%; margin-top: 12px; }
-    [data-theme="light"] .st-new, [data-theme="light"] .ruler-badge { color: #047857; }
-    [data-theme="light"] .st-old { color: #934900; }
 
     /* Integration guide */
     #dev-guide { border-top: 1px solid var(--border); padding-top: 40px; }
@@ -1524,12 +1491,6 @@
       <div class="nav-right">
         <button class="icon-btn" id="menu" aria-expanded="false" aria-controls="mainNav" aria-label="导航菜单">
           <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h16M2 10h16M2 15h16"/></svg>
-        </button>
-        <button type="button" class="icon-btn" id="themeToggle" title="切换深浅色" aria-label="切换深浅色">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
         </button>
         <a class="btn btn-sm btn-solid" href="https://yapi.hz.netease.com/ui-review-relay/" target="_blank" rel="noopener">
           走查平台 ↗
@@ -2080,16 +2041,6 @@ getPageContext={() =&gt; ({ route: 'ActivityCenterPage' })}</pre></div>
     (() => {
       const one = selector => document.querySelector(selector);
       const all = selector => [...document.querySelectorAll(selector)];
-      const root = document.documentElement;
-      const themeKey = 'ui-review-guide-preview-theme';
-      try {
-        const theme = localStorage.getItem(themeKey);
-        if (['light','dark'].includes(theme)) root.dataset.theme = theme;
-      } catch {}
-      one('#themeToggle').onclick = () => {
-        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-        try { localStorage.setItem(themeKey, root.dataset.theme); } catch {}
-      };
 
       const menu = one('#menu');
       function toggleMenu(show) {
